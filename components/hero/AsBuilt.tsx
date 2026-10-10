@@ -13,24 +13,34 @@ const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
 export function CtaButtons({ dark = true, className = "" }: { dark?: boolean; className?: string }) {
   return (
-    <div className={`flex flex-wrap gap-2.5 ${className}`}>
-      <a
-        href="#costs"
-        className={`focus-ring inline-flex h-12 items-center gap-2 rounded-[3px] px-5 text-[14px] font-medium transition-colors ${
-          dark ? "bg-paper text-graphite hover:bg-white" : "bg-graphite text-paper hover:bg-graphite-2"
-        }`}
-      >
-        What would mine cost? <span aria-hidden>↓</span>
-      </a>
+    <div className={className}>
+      <div className="flex flex-wrap gap-2.5">
+        <a
+          href="#brief"
+          className={`focus-ring inline-flex h-12 items-center gap-2 rounded-[3px] px-5 text-[15px] font-medium transition-colors ${
+            dark ? "bg-paper text-graphite hover:bg-white" : "bg-graphite text-paper hover:bg-graphite-2"
+          }`}
+        >
+          Start a brief <span aria-hidden>→</span>
+        </a>
+        <a
+          href="#costs"
+          className={`focus-ring inline-flex h-12 items-center gap-2 rounded-[3px] border px-5 text-[15px] font-medium transition-colors ${
+            dark ? "border-paper/60 text-paper backdrop-blur-sm hover:bg-paper/10" : "border-graphite/50 text-graphite hover:bg-graphite/5"
+          }`}
+        >
+          What would mine cost? <span aria-hidden>↓</span>
+        </a>
+      </div>
       <a
         href={SITE.licenseLookup}
         target="_blank"
         rel="noopener noreferrer"
-        className={`focus-ring inline-flex h-12 items-center gap-2 rounded-[3px] border px-5 text-[14px] font-medium transition-colors ${
-          dark ? "border-paper/60 text-paper backdrop-blur-sm hover:bg-paper/10" : "border-graphite/50 text-graphite hover:bg-graphite/5"
+        className={`focus-ring mono mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-[10.5px] underline underline-offset-4 ${
+          dark ? "text-paper/85 decoration-paper/40 [text-shadow:0_1px_10px_rgba(0,0,0,0.6)]" : "text-graphite/70 decoration-graphite/30"
         }`}
       >
-        Verify our license <span aria-hidden>↗</span>
+        Verify our license with {SITE.licensing.short} <span aria-hidden>↗</span>
       </a>
     </div>
   );

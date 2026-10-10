@@ -2,7 +2,7 @@
 
 import { useMotionValueEvent, type MotionValue } from "framer-motion";
 import { useState } from "react";
-import { money } from "@/lib/format";
+import { kilo, money } from "@/lib/format";
 import { SITE, heroTown, where, type HeroPreset } from "@/lib/site";
 import { Sample, registration, since } from "@/components/ui/Sample";
 import { T } from "./model";
@@ -78,18 +78,32 @@ export function DeskTitleBlock({ preset, prog, live }: { preset: HeroPreset; pro
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col justify-center px-6 py-5 xl:px-7">
+      <div className="flex min-h-0 flex-1 flex-col justify-center px-6 py-4 xl:px-7">
         <p className="mono text-[10px] text-graphite/60">Design-build remodeling · {SITE.region}</p>
-        <h1 className="display mt-4 whitespace-nowrap text-[clamp(2.4rem,min(5.9vh,3.55vw),3.4rem)] leading-[0.95]">
+        <h1 className="display mt-3 whitespace-nowrap text-[clamp(2.3rem,min(5.6vh,3.4vw),3.4rem)] leading-[0.95]">
           We draw it.
           <br />
           Then we build
           <br />
           <em>exactly that.</em>
         </h1>
-        <p className="mt-5 max-w-[20rem] text-[14px] leading-relaxed text-graphite/75">
-          One team designs, prices and builds your remodel. At the end you hold the drawing and the invoice, and they match.
+        <p className="mt-4 max-w-[21rem] text-[14.5px] leading-relaxed text-graphite/80">
+          Kitchens, baths and whole floors on {SITE.region}, designed, priced and built by one team, for one fixed price in writing. The invoice matches the drawing.
         </p>
+        <p className="mono mt-3 text-[9.5px] text-graphite/60">
+          Kitchens from {kilo(SITE.costs[0].tiers[0].lo)} · Price fixed at signing · 2-yr warranty
+        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <a
+            href="#brief"
+            className="focus-ring inline-flex h-12 items-center gap-2 rounded-[3px] bg-graphite px-5 text-[15px] font-medium text-paper transition-colors hover:bg-graphite-2"
+          >
+            Start a brief <span aria-hidden>→</span>
+          </a>
+          <a href="#costs" className="focus-ring inline-flex min-h-[44px] items-center text-[13.5px] font-medium underline decoration-graphite/30 underline-offset-4 hover:decoration-graphite">
+            What would mine cost?
+          </a>
+        </div>
       </div>
 
       <div className={`border-t px-6 py-3.5 xl:px-7 ${cell}`}>
@@ -101,7 +115,7 @@ export function DeskTitleBlock({ preset, prog, live }: { preset: HeroPreset; pro
         </p>
       </div>
 
-      <div className={`border-t [@media(max-height:760px)]:hidden ${cell}`}>
+      <div className={`border-t [@media(max-height:900px)]:hidden ${cell}`}>
         <div className={`mono grid grid-cols-[2.2rem_1fr_auto] items-center border-b text-[8.5px] text-graphite/50 ${cell}`}>
           <span className={`border-r py-1 text-center ${cell}`}>Rev</span>
           <span className="px-3 py-1">Description</span>
@@ -121,7 +135,7 @@ export function DeskTitleBlock({ preset, prog, live }: { preset: HeroPreset; pro
         ))}
       </div>
 
-      <div className={`grid grid-cols-[1fr_auto] border-t ${cell}`}>
+      <div className={`grid grid-cols-[1fr_auto] border-t [@media(max-height:820px)]:hidden ${cell}`}>
         <div className={`border-r px-6 py-3 xl:px-7 ${cell}`}>
           <p className="mono text-[9.5px] text-graphite/55">Project</p>
           <p className="mono mt-1 text-[11.5px] font-medium">

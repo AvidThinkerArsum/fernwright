@@ -74,6 +74,7 @@ export function Scene({
   mode,
   photoOverlay = 0,
   plot = true,
+  since = 0,
 }: {
   preset: HeroPreset;
   geo: Geo;
@@ -82,6 +83,8 @@ export function Scene({
   mode: SceneMode;
   photoOverlay?: number;
   plot?: boolean;
+  /** Seconds the first-paint sketch has already been plotting. */
+  since?: number;
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const { w: W, h: H } = preset.photo;
@@ -209,7 +212,7 @@ export function Scene({
 
       {/* Graphite: construction lines, linework, dimension string. */}
       <motion.g clipPath={`url(#${uid}-pencil)`} style={{ opacity: mode === "scroll" ? pencilO : 1 }}>
-        <Pencil drawing={drawing} preset={preset} u={u} plot={plot && mode !== "calibrate"} />
+        <Pencil drawing={drawing} preset={preset} u={u} plot={plot && mode !== "calibrate"} since={since} />
       </motion.g>
 
       {mode === "calibrate" && photoOverlay > 0 ? <image href={src} x={0} y={0} width={W} height={H} preserveAspectRatio="none" opacity={photoOverlay} /> : null}
@@ -313,24 +316,34 @@ function DrawingTitle({
   );
 }
 
-const Pencil = memo(function Pencil({ drawing, preset, u, plot }: { drawing?: Drawing; preset: HeroPreset; u: number; plot: boolean }) {
+/**
+ * Stroke weights (in screen pixels), opacities and plot timing, longest strokes first.
+ * Shared by the scene and the first-paint sketch, so the two plot in step.
+ */
+export function plotStrokes(strokes: Drawing["strokes"], W: number) {
+  const sorted = [...strokes].sort((a, b) => b.len - a.len);
+  const n = sorted.length;
+  return sorted.map((s, rank) => {
+    const f = rank / Math.max(1, n - 1);
+    const heavy = s.len > W * 0.12, mid = s.len > W * 0.04;
+    return {
+      d: s.d,
+      w: heavy ? 1.1 : mid ? 0.85 : 0.65,
+      o: heavy ? 0.9 : mid ? 0.78 : 0.62,
+      delay: 0.1 + Math.pow(f, 0.85) * 1.2,
+      dur: 0.25 + Math.min(1, s.len / (W * 0.45)) * 0.55,
+    };
+  });
+}
+
+/** Construction lines plot first, one after another. */
+export const lineDelay = (i: number) => 0.02 + i * 0.03;
+
+const Pencil = memo(function Pencil({ drawing, preset, u, plot, since = 0 }: { drawing?: Drawing; preset: HeroPreset; u: number; plot: boolean; since?: number }) {
   const { w: W, h: H } = preset.photo;
-  const strokes = useMemo(() => {
-    if (!drawing) return [];
-    const sorted = [...drawing.strokes].sort((a, b) => b.len - a.len);
-    const n = sorted.length;
-    return sorted.map((s, rank) => {
-      const f = rank / Math.max(1, n - 1);
-      const heavy = s.len > W * 0.12, mid = s.len > W * 0.04;
-      return {
-        d: s.d,
-        w: (heavy ? 1.1 : mid ? 0.85 : 0.65) * u,
-        o: heavy ? 0.9 : mid ? 0.78 : 0.62,
-        delay: 0.45 + Math.pow(f, 0.85) * 1.9,
-        dur: 0.28 + Math.min(1, s.len / (W * 0.45)) * 0.7,
-      };
-    });
-  }, [drawing, W, u]);
+  const strokes = useMemo(() => (drawing ? plotStrokes(drawing.strokes, W).map((s) => ({ ...s, w: s.w * u })) : []), [drawing, W, u]);
+  // The first-paint sketch has been plotting since the page appeared; carry on from where it is.
+  const at = (d: number) => `${(d - since).toFixed(3)}s`;
 
   // Dimension string: floor to ceiling, in the left margin.
   const dx = -24 * u;
@@ -352,7 +365,7 @@ const Pencil = memo(function Pencil({ drawing, preset, u, plot }: { drawing?: Dr
               strokeWidth={0.7 * u}
               pathLength={1}
               className={plot ? "plot" : undefined}
-              style={plot ? ({ "--delay": `${0.05 + i * 0.035}s`, "--dur": "0.9s" } as React.CSSProperties) : undefined}
+              style={plot ? ({ "--delay": at(lineDelay(i)), "--dur": "0.7s" } as React.CSSProperties) : undefined}
             />
           ))
         : null}
@@ -365,12 +378,12 @@ const Pencil = memo(function Pencil({ drawing, preset, u, plot }: { drawing?: Dr
           strokeWidth={s.w}
           pathLength={1}
           className={plot ? "plot" : undefined}
-          style={plot ? ({ "--delay": `${s.delay.toFixed(3)}s`, "--dur": `${s.dur.toFixed(3)}s` } as React.CSSProperties) : undefined}
+          style={plot ? ({ "--delay": at(s.delay), "--dur": `${s.dur.toFixed(3)}s` } as React.CSSProperties) : undefined}
         />
       ))}
       {drawing ? (
         <g stroke={GRAPHITE} strokeOpacity={0.7} strokeWidth={0.9 * u}>
-          <line x1={dx} y1={y0} x2={dx} y2={y1} pathLength={1} className={plot ? "plot" : undefined} style={plot ? ({ "--delay": "0.2s", "--dur": "0.8s" } as React.CSSProperties) : undefined} />
+          <line x1={dx} y1={y0} x2={dx} y2={y1} pathLength={1} className={plot ? "plot" : undefined} style={plot ? ({ "--delay": at(0.2), "--dur": "0.8s" } as React.CSSProperties) : undefined} />
           <line x1={dx - tick} y1={y0 + tick} x2={dx + tick} y2={y0 - tick} />
           <line x1={dx - tick} y1={y1 + tick} x2={dx + tick} y2={y1 - tick} />
           <line x1={dx - 8 * u} y1={y0} x2={-4 * u} y2={y0} strokeOpacity={0.4} />

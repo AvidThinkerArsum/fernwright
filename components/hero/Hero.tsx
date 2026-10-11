@@ -2,7 +2,7 @@
 
 import { useReduced } from "@/lib/useReduced";
 import { motion, useMotionValue, useScroll, useTransform, type MotionValue } from "framer-motion";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { money, variance } from "@/lib/format";
 import { SITE, heroTown, where, type HeroPreset } from "@/lib/site";
 import { useLinework } from "@/lib/useLinework";
@@ -12,6 +12,7 @@ import { Calibrate, useCalibrateFlags } from "./Calibrate";
 import { T, computeGeo, type Geo } from "./model";
 import { Scene, type SceneMode } from "./Scene";
 import { DeskTitleBlock, PhoneHeadline, PhoneStrip } from "./TitleBlock";
+import { FirstSketch, type Sketch } from "./FirstSketch";
 
 export const NAV_H = SITE.showConceptBanner ? 78 : 52;
 
@@ -36,7 +37,14 @@ function holeClip(geo: Geo) {
   return `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${x0}px ${y0}px, ${x1}px ${y0}px, ${x1}px ${y1}px, ${x0}px ${y1}px, ${x0}px ${y0}px)`;
 }
 
-export function Hero() {
+/** Seconds since the first paint: how far the static sketch has plotted by the time the scene takes over. */
+function sinceFirstPaint() {
+  if (typeof performance === "undefined") return 0;
+  const fcp = performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0;
+  return Math.max(0, (performance.now() - fcp) / 1000);
+}
+
+export function Hero({ sketch }: { sketch?: Sketch }) {
   const reduce = useReduced();
   const flags = useCalibrateFlags();
   // Calibrate can override the preset; `?preset=` picks a starting one (dev only).
@@ -74,7 +82,10 @@ export function Hero() {
   }, [measure, mode]);
 
   // Calibrate overrides are settings nobody precomputed; go straight to the engine.
-  const { drawing, error } = useLinework(preset.photo, preset.engine, { roughin: true, precomputed: !override });
+  const { drawing: traced, error } = useLinework(preset.photo, preset.engine, { roughin: true, precomputed: !override });
+  // The drawing ships in the HTML; the fetch only adds the rough-in bitmap on top.
+  const drawing = useMemo(() => traced ?? (sketch && !override ? { ...sketch, ms: 0 } : undefined), [traced, sketch, override]);
+  const [since] = useState(sinceFirstPaint);
 
   const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
   const fixed = useMotionValue(mode === "calibrate" ? 0.3 : 1);
@@ -123,7 +134,7 @@ export function Hero() {
                 scale: pinned ? stageS : geo.k,
               }}
             >
-              <Scene preset={preset} geo={geo} drawing={drawing} prog={prog} mode={mode} photoOverlay={photoOverlay} />
+              <Scene preset={preset} geo={geo} drawing={drawing} prog={prog} mode={mode} photoOverlay={photoOverlay} since={since} />
             </motion.div>
           </div>
         ) : null}
@@ -149,7 +160,7 @@ export function Hero() {
               <div className="absolute inset-[4px] border border-graphite/35 lg:inset-[5px]">
                 {/* Desktop: drawing field + vertical title block */}
                 <div className="hidden h-full grid-cols-[minmax(0,1fr)_clamp(340px,27vw,420px)] lg:grid">
-                  <div ref={holeDesk} className="relative h-full" />
+                  <div ref={holeDesk} className="relative h-full">{!geo && sketch ? <FirstSketch sketch={sketch} mobile={false} /> : null}</div>
                   <aside className="h-full border-l border-graphite/35">
                     <DeskTitleBlock preset={preset} prog={prog} live={pinned} />
                   </aside>
@@ -157,7 +168,9 @@ export function Hero() {
                 {/* Phone / tablet: headline, drawing window, title strip */}
                 <div className="flex h-full flex-col lg:hidden">
                   <PhoneHeadline preset={preset} />
-                  <div ref={holePhone} className="relative h-[min(44svh,350px)] shrink-0 border-y border-graphite/35 md:h-[48svh]" />
+                  <div ref={holePhone} className="relative h-[min(44svh,350px)] shrink-0 overflow-hidden border-y border-graphite/35 md:h-[48svh]">
+                    {!geo && sketch ? <FirstSketch sketch={sketch} mobile /> : null}
+                  </div>
                   <div className="min-h-0 flex-1">
                     <PhoneStrip preset={preset} prog={prog} live={pinned} />
                   </div>

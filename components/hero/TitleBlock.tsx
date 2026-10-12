@@ -160,15 +160,26 @@ export function DeskTitleBlock({ preset, prog, live }: { preset: HeroPreset; pro
 
 export function PhoneHeadline({ preset }: { preset: HeroPreset }) {
   return (
-    <div className="px-4 pb-3 pt-4">
+    <div className="px-4 pb-3.5 pt-3.5">
       <p className="mono text-[9.5px] text-graphite/60">
-        Sheet {preset.facts.sheet} · {preset.facts.room} · {where(heroTown(preset))}
+        Design-build · {where()} · Sheet {preset.facts.sheet}
       </p>
-      <h1 className="display mt-2.5 text-[clamp(2.25rem,10.4vw,3.4rem)] leading-[0.95]">
+      <h1 className="display mt-2 text-[clamp(2.1rem,9.8vw,3.4rem)] leading-[0.95]">
         We draw it.
         <br />
         Then we build <em>exactly that.</em>
       </h1>
+      <p className="mt-2.5 max-w-[34rem] text-[14.5px] leading-snug text-graphite/80">
+        Kitchens, baths and whole floors, designed, priced and built by one team for one fixed price in writing. Kitchens from {kilo(SITE.costs[0].tiers[0].lo)}.
+      </p>
+      <div className="mt-3.5 grid max-w-[30rem] grid-cols-[1.2fr_1fr] gap-2">
+        <a href="#brief" className="focus-ring inline-flex h-12 items-center justify-center gap-2 rounded-[3px] bg-graphite px-3 text-[15px] font-medium text-paper">
+          Start a brief <span aria-hidden>→</span>
+        </a>
+        <a href="#costs" className="focus-ring inline-flex h-12 items-center justify-center gap-1.5 rounded-[3px] border border-graphite/50 px-3 text-[15px] font-medium">
+          See costs <span aria-hidden>↓</span>
+        </a>
+      </div>
     </div>
   );
 }
@@ -202,9 +213,6 @@ export function PhoneStrip({ preset, prog, live }: { preset: HeroPreset; prog: M
         <p className="mono text-[9px] text-graphite/55">{SITE.licenseLabel}</p>
         <p className="mono mt-0.5 text-[11px] font-medium tracking-[0.1em]">{registration()}</p>
       </div>
-      <p className="px-4 py-3 text-[13px] leading-snug text-graphite/75">
-        One team designs, prices and builds your remodel. At the end, the drawing and the invoice match.
-      </p>
     </div>
   );
 }

@@ -168,7 +168,7 @@ export function Hero({ sketch }: { sketch?: Sketch }) {
                 {/* Phone / tablet: headline, drawing window, title strip */}
                 <div className="flex h-full flex-col lg:hidden">
                   <PhoneHeadline preset={preset} />
-                  <div ref={holePhone} className="relative h-[min(44svh,350px)] shrink-0 overflow-hidden border-y border-graphite/35 md:h-[48svh]">
+                  <div ref={holePhone} className="relative h-[min(33svh,300px)] shrink-0 overflow-hidden border-y border-graphite/35 md:h-[42svh]">
                     {!geo && sketch ? <FirstSketch sketch={sketch} mobile /> : null}
                   </div>
                   <div className="min-h-0 flex-1">

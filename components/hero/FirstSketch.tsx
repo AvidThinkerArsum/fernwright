@@ -15,7 +15,7 @@ export function FirstSketch({ sketch, mobile }: { sketch: Sketch; mobile: boolea
   const strokes = plotStrokes(sketch.strokes, W);
   // Viewbox units per screen pixel at a typical size (the scene recomputes it exactly). Strokes
   // can't use non-scaling-stroke here: it would size the pathLength=1 plot dashes in pixels.
-  const u = mobile ? 4.6 : 3.4;
+  const u = mobile ? 5.4 : 3.4;
   return (
     <div aria-hidden className="pointer-events-none absolute" style={mobile ? { inset: 0 } : { inset: `${LABEL_BAND}px ${SIDE_PAD}px` }}>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio={mobile ? "xMidYMid slice" : "xMidYMid meet"} className="block h-full w-full" fill="none" strokeLinecap="round" strokeLinejoin="round">

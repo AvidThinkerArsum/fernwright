@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { capitalize, kilo, moneyRange, pad2 } from "@/lib/format";
 import { briefIntent } from "@/lib/briefIntent";
 import { SITE, YEAR, where } from "@/lib/site";
@@ -84,7 +84,34 @@ export function Brief() {
     setA((prev) => ({ ...prev, [k]: v, ...(k === "project" && prev.project !== v ? { budget: undefined } : {}) }));
     if (!(k === "budget" && v === UNDER)) setTimeout(() => go(step + 1), 260);
   };
-  const canSend = contact.name.trim().length > 1 && contact.reach.trim().length > 4;
+  const [errors, setErrors] = useState<{ name?: string; reach?: string }>({});
+  const nameRef = useRef<HTMLInputElement>(null);
+  const reachRef = useRef<HTMLInputElement>(null);
+  const doneRef = useRef<HTMLDivElement>(null);
+  const validate = (c = contact) => {
+    const e: { name?: string; reach?: string } = {};
+    if (c.name.trim().length < 2) e.name = "Add your name so we know who to ask for.";
+    const r = c.reach.trim();
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(r);
+    const isPhone = r.replace(/\D/g, "").length >= 10 && /^[\d\s()+.-]+$/.test(r);
+    if (!r) e.reach = "Add a phone number or email so we can reply.";
+    else if (!isEmail && !isPhone) e.reach = "That doesn’t look like a phone number (10 digits) or an email address.";
+    return e;
+  };
+  const submit = () => {
+    const e = validate();
+    setErrors(e);
+    if (e.name) return nameRef.current?.focus();
+    if (e.reach) return reachRef.current?.focus();
+    setSent(true);
+  };
+  // Once sent, bring the confirmation into view and move focus to it, so it is seen and announced.
+  useEffect(() => {
+    if (!sent) return;
+    doneRef.current?.focus({ preventScroll: true });
+    doneRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [sent]);
+  const firstName = contact.name.trim().split(/\s+/)[0];
   const under = a.budget === UNDER;
 
   const rows: { k: string; v?: string }[] = [
@@ -166,23 +193,43 @@ export function Brief() {
           {/* The steps */}
           <div className="order-1 min-w-0 lg:col-span-7">
             {sent ? (
-              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="border border-graphite/30 p-6 lg:p-10">
-                <p className="mono text-[10px] text-fir">Brief received</p>
+              <motion.div
+                ref={doneRef}
+                tabIndex={-1}
+                role="status"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: EASE }}
+                className="scroll-mt-24 border border-graphite/30 p-6 outline-none lg:p-10"
+              >
+                <p className="mono flex items-center gap-2 text-[10px] text-fir">
+                  <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+                    <path d="M2.5 8.5l3.5 3.5 7.5-8" />
+                  </svg>
+                  Brief received · No. {BRIEF_NO}
+                </p>
                 <p className="display mt-3 text-[clamp(2rem,4vw,3rem)] leading-[1.05]">
-                  Thanks, {contact.name.split(" ")[0] || "neighbor"}. <em>We’ll call you.</em>
+                  Thanks, {firstName || "neighbor"}. <em>We’ll reply within one business day.</em>
                 </p>
                 <p className="mt-4 max-w-[34rem] text-[15px] leading-relaxed text-graphite/75">
-                  {capitalize(owners("one of the owners"))} will call within one business day, with a straight answer on budget in the first five minutes.
+                  {capitalize(owners("one of the owners"))} will reach you at <span className={`font-medium text-graphite ${contact.reach.includes("@") ? "break-all" : "whitespace-nowrap"}`}>{contact.reach.trim()}</span>, with a straight answer on budget
+                  in the first five minutes. If we’re not the right fit for {a.project ? `your ${a.project.toLowerCase()}` : "your project"}, we’ll say so and name someone who is.
                 </p>
+                <ol className="mono mt-6 grid gap-2 text-[10.5px] text-graphite/70 sm:grid-cols-3">
+                  <li className="border-t border-graphite/25 pt-2">01 · A 20-minute call</li>
+                  <li className="border-t border-graphite/25 pt-2">02 · Paid design, credited</li>
+                  <li className="border-t border-graphite/25 pt-2">03 · One fixed price</li>
+                </ol>
                 <p className="mono mt-6 text-[10px] text-graphite/50">Demo only: nothing was sent anywhere.</p>
                 <button
                   onClick={() => {
                     setSent(false);
                     setA({});
                     setContact({ name: "", reach: "", note: "" });
+                    setErrors({});
                     go(0);
                   }}
-                  className="focus-ring mono mt-6 border-b border-graphite/50 pb-0.5 text-[10.5px]"
+                  className="focus-ring mono mt-4 inline-flex min-h-[44px] items-center border-b border-graphite/50 text-[10.5px]"
                 >
                   Start another brief
                 </button>
@@ -265,43 +312,82 @@ export function Brief() {
                         </div>
                       ) : (
                         <form
+                          noValidate
                           className="mt-6 grid min-w-0 gap-3"
                           onSubmit={(e) => {
                             e.preventDefault();
-                            if (canSend) setSent(true);
+                            submit();
                           }}
                         >
-                          <label className="block min-w-0">
-                            <span className="mono text-[9.5px] text-graphite/60">Your name</span>
+                          <div className="min-w-0">
+                            <label htmlFor="brief-name" className="mono text-[9.5px] text-graphite/60">
+                              Your name
+                            </label>
                             <input
+                              id="brief-name"
+                              ref={nameRef}
                               value={contact.name}
-                              onChange={(e) => setContact({ ...contact, name: e.target.value })}
+                              onChange={(e) => {
+                                const next = { ...contact, name: e.target.value };
+                                setContact(next);
+                                if (errors.name) setErrors({ ...errors, name: validate(next).name });
+                              }}
                               autoComplete="name"
-                              className="focus-ring mt-1 h-14 w-full rounded-[3px] border border-graphite/35 bg-paper px-4 text-[16px] outline-none focus:border-graphite"
+                              required
+                              aria-invalid={errors.name ? true : undefined}
+                              aria-describedby={errors.name ? "brief-name-err" : undefined}
+                              className={`focus-ring mt-1 h-14 w-full rounded-[3px] border bg-paper px-4 text-[16px] outline-none focus:border-graphite ${errors.name ? "border-[#a8271a]" : "border-graphite/35"}`}
                             />
-                          </label>
-                          <label className="block min-w-0">
-                            <span className="mono text-[9.5px] text-graphite/60">Phone or email</span>
+                            {errors.name ? (
+                              <p id="brief-name-err" className="mt-1.5 text-[13px] text-[#a8271a]">
+                                {errors.name}
+                              </p>
+                            ) : null}
+                          </div>
+                          <div className="min-w-0">
+                            <label htmlFor="brief-reach" className="mono text-[9.5px] text-graphite/60">
+                              Phone or email
+                            </label>
                             <input
+                              id="brief-reach"
+                              ref={reachRef}
                               value={contact.reach}
-                              onChange={(e) => setContact({ ...contact, reach: e.target.value })}
+                              onChange={(e) => {
+                                const next = { ...contact, reach: e.target.value };
+                                setContact(next);
+                                if (errors.reach) setErrors({ ...errors, reach: validate(next).reach });
+                              }}
                               autoComplete="tel"
-                              className="focus-ring mt-1 h-14 w-full rounded-[3px] border border-graphite/35 bg-paper px-4 text-[16px] outline-none focus:border-graphite"
+                              required
+                              aria-invalid={errors.reach ? true : undefined}
+                              aria-describedby={errors.reach ? "brief-reach-err" : "brief-reach-hint"}
+                              className={`focus-ring mt-1 h-14 w-full rounded-[3px] border bg-paper px-4 text-[16px] outline-none focus:border-graphite ${errors.reach ? "border-[#a8271a]" : "border-graphite/35"}`}
                             />
-                          </label>
-                          <label className="block min-w-0">
-                            <span className="mono text-[9.5px] text-graphite/60">Anything we should know? (optional)</span>
+                            {errors.reach ? (
+                              <p id="brief-reach-err" className="mt-1.5 text-[13px] text-[#a8271a]">
+                                {errors.reach}
+                              </p>
+                            ) : (
+                              <p id="brief-reach-hint" className="mt-1.5 text-[12.5px] text-graphite/55">
+                                We call or write back within one business day.
+                              </p>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <label htmlFor="brief-note" className="mono text-[9.5px] text-graphite/60">
+                              Anything we should know? (optional)
+                            </label>
                             <textarea
+                              id="brief-note"
                               value={contact.note}
                               onChange={(e) => setContact({ ...contact, note: e.target.value })}
                               rows={3}
                               className="focus-ring mt-1 w-full rounded-[3px] border border-graphite/35 bg-paper px-4 py-3 text-[16px] outline-none focus:border-graphite"
                             />
-                          </label>
+                          </div>
                           <button
                             type="submit"
-                            disabled={!canSend}
-                            className="focus-ring mt-2 inline-flex h-14 items-center justify-center gap-2 rounded-[3px] bg-graphite px-6 text-[16px] font-medium text-paper transition-opacity disabled:opacity-35"
+                            className="focus-ring mt-2 inline-flex h-14 items-center justify-center gap-2 rounded-[3px] bg-graphite px-6 text-[16px] font-medium text-paper transition-colors hover:bg-graphite-2"
                           >
                             Send the brief to {SITE.shortName} <span aria-hidden>→</span>
                           </button>

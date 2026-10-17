@@ -6,6 +6,7 @@ import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/hero/Hero";
 import { MobileBar, Nav } from "@/components/Nav";
 import { Process } from "@/components/Process";
+import { Proof } from "@/components/Proof";
 import { Stories } from "@/components/Stories";
 import { Trust } from "@/components/Trust";
 import { Work } from "@/components/Work";
@@ -30,6 +31,7 @@ export default function Home() {
       <Nav />
       <main>
         <Hero sketch={heroSketch()} />
+        <Proof />
         <Costs />
         <Stories />
         <Work />

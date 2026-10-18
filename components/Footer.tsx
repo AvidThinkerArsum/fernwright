@@ -1,7 +1,7 @@
 import { pexels, PHOTOS, SITE, where, YEAR } from "@/lib/site";
 import { Mark } from "@/components/hero/TitleBlock";
 import { Words } from "@/components/ui/Reveal";
-import { email, registration, since } from "@/components/ui/Sample";
+import { registration, since } from "@/components/ui/Sample";
 
 /** The note in the last title block: what this page is, stated plainly. */
 function note() {
@@ -21,7 +21,6 @@ function credits() {
 
 export function Footer() {
   const shown = credits();
-  const mail = email();
   const est = since();
   return (
     <footer className="relative bg-graphite text-paper">
@@ -79,14 +78,11 @@ export function Footer() {
                   <a href={SITE.phoneHref} className="focus-ring mono mt-1 block text-[13px] font-medium">
                     {SITE.phone}
                   </a>
-                  <p className="mono mt-3 text-[9px] text-graphite/55">Email</p>
-                  {mail ? (
-                    <a href={`mailto:${mail}`} className="focus-ring mt-1 block break-all text-[13px]">
-                      {mail}
-                    </a>
-                  ) : (
-                    <p className="mono mt-1 text-[12px] font-medium tracking-[0.08em]">To be added</p>
-                  )}
+                  <p className="mono mt-3 text-[9px] text-graphite/55">Write to us</p>
+                  {/* An invented business has no inbox: written enquiries go through the brief, which sends nothing. */}
+                  <a href="#brief" className="focus-ring mt-1 inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-medium underline decoration-graphite/30 underline-offset-4">
+                    Start a brief <span aria-hidden>↑</span>
+                  </a>
                 </div>
                 <div className="p-5">
                   <p className="mono text-[9px] text-graphite/55">{SITE.licenseLabel}</p>

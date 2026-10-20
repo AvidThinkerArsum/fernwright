@@ -75,7 +75,7 @@ export function Footer() {
               <div className="grid grid-cols-1 border-b border-graphite/25 sm:grid-cols-2 md:col-span-5 md:border-b-0 md:border-r">
                 <div className="border-b border-graphite/20 p-5 sm:border-b-0 sm:border-r">
                   <p className="mono text-[9px] text-graphite/55">Phone</p>
-                  <a href={SITE.phoneHref} className="focus-ring mono mt-1 block text-[13px] font-medium">
+                  <a href={SITE.phoneHref} className="focus-ring mono -my-2.5 flex min-h-[44px] items-center text-[13px] font-medium">
                     {SITE.phone}
                   </a>
                   <p className="mono mt-3 text-[9px] text-graphite/55">Write to us</p>
@@ -87,7 +87,7 @@ export function Footer() {
                 <div className="p-5">
                   <p className="mono text-[9px] text-graphite/55">{SITE.licenseLabel}</p>
                   <p className="mono mt-1 text-[13px] font-medium tracking-[0.08em]">{registration()}</p>
-                  <a href={SITE.licenseLookup} target="_blank" rel="noopener noreferrer" className="focus-ring mono mt-3 inline-block border-b border-graphite/40 text-[10px]">
+                  <a href={SITE.licenseLookup} target="_blank" rel="noopener noreferrer" className="focus-ring mono mt-1 inline-flex min-h-[44px] items-center text-[10px] underline decoration-graphite/40 underline-offset-4">
                     Verify on {SITE.licensing.short} ↗
                   </a>
                 </div>
@@ -104,10 +104,10 @@ export function Footer() {
               </div>
               <div className="border-t border-graphite/25 p-5 md:col-span-5 md:border-r">
                 <p className="mono text-[9px] text-graphite/55">Photographs · Pexels</p>
-                <ul className="mt-2 grid gap-x-4 gap-y-1 text-[12px] leading-snug text-graphite/75 sm:grid-cols-2">
+                <ul className="mt-1 grid gap-x-4 text-[12px] leading-snug text-graphite/75 grid-cols-2">
                   {shown.map((c) => (
                     <li key={c.id}>
-                      <a href={`https://www.pexels.com/photo/${c.id}/`} target="_blank" rel="noopener noreferrer" className="focus-ring hover:text-graphite hover:underline">
+                      <a href={`https://www.pexels.com/photo/${c.id}/`} target="_blank" rel="noopener noreferrer" className="focus-ring inline-flex min-h-[44px] items-center hover:text-graphite hover:underline">
                         {c.credit}
                       </a>
                     </li>

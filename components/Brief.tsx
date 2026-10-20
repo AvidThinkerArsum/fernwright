@@ -241,19 +241,22 @@ export function Brief() {
                     Step {pad2(step + 1)} / {pad2(STEPS.length)} · {s.label}
                   </p>
                   {step > 0 ? (
-                    <button onClick={() => go(step - 1)} className="focus-ring mono shrink-0 text-[10px] text-graphite/70 underline decoration-graphite/30 underline-offset-4">
+                    <button onClick={() => go(step - 1)} className="focus-ring mono -my-3 inline-flex min-h-[44px] shrink-0 items-center px-1 text-[10px] text-graphite/70 underline decoration-graphite/30 underline-offset-4">
                       ← Back
                     </button>
                   ) : null}
                 </div>
-                <div className="mt-3 grid grid-cols-6 gap-1">
+                <div className="-mb-[19px] mt-0 grid grid-cols-6 gap-1">
                   {STEPS.map((x, i) => (
                     <button
                       key={x.key}
                       aria-label={`Go to ${x.label}`}
                       onClick={() => (i <= step || a[STEPS[i - 1]?.key as Key] ? go(i) : null)}
-                      className={`h-1.5 transition-colors ${i < step ? "bg-graphite" : i === step ? "bg-fir" : "bg-graphite/15"}`}
-                    />
+                      aria-current={i === step ? "step" : undefined}
+                      className="focus-ring flex h-11 items-center"
+                    >
+                      <span className={`block h-1.5 w-full transition-colors ${i < step ? "bg-graphite" : i === step ? "bg-fir" : "bg-graphite/15"}`} />
+                    </button>
                   ))}
                 </div>
 

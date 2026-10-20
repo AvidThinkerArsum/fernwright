@@ -22,7 +22,7 @@ export function Nav() {
         </div>
       ) : null}
       <nav className="flex h-[52px] items-center justify-between border-b border-graphite/20 bg-paper/92 px-4 backdrop-blur-md lg:px-6">
-        <a href="#top" className="focus-ring flex items-center gap-2.5" aria-label={`${SITE.name}, back to top`}>
+        <a href="#top" className="focus-ring flex min-h-[44px] items-center gap-2.5" aria-label={`${SITE.name}, back to top`}>
           <Mark className="h-7 w-7 text-graphite" />
           <span className="display text-[21px] leading-none tracking-[-0.01em]">{SITE.shortName}</span>
           <span className="mono hidden text-[9px] text-graphite/55 sm:inline">Design-build · {SITE.town}</span>
@@ -43,7 +43,7 @@ export function Nav() {
           </a>
           <a
             href="#brief"
-            className="focus-ring inline-flex h-9 items-center rounded-[3px] bg-graphite px-3.5 text-[13px] font-medium text-paper transition-colors hover:bg-graphite-2"
+            className="focus-ring inline-flex h-11 items-center rounded-[3px] bg-graphite px-4 text-[14px] font-medium text-paper transition-colors hover:bg-graphite-2 lg:h-9 lg:px-3.5 lg:text-[13px]"
           >
             Start a brief
           </a>
@@ -53,14 +53,20 @@ export function Nav() {
   );
 }
 
-/** Phone: sticky Call / Start a brief bar, once the hero's pin has released (it would cover the sheet). */
+/**
+ * Phone: sticky Call / Start a brief bar, once the hero's pin has released (the hero carries its
+ * own CTA until then, and the bar would cover the sheet). It steps aside again while the brief
+ * itself is on screen, so it never sits over the form it points to.
+ */
 export function MobileBar() {
   const { scrollY } = useScroll();
   const [show, setShow] = useState(false);
   useMotionValueEvent(scrollY, "change", (v) => {
     const hero = document.getElementById("top");
     const release = hero ? hero.offsetTop + hero.offsetHeight - window.innerHeight : window.innerHeight * 0.6;
-    const s = v > Math.max(window.innerHeight * 0.6, release - 8);
+    const brief = document.getElementById("brief")?.getBoundingClientRect();
+    const inBrief = !!brief && brief.top < window.innerHeight * 0.5 && brief.bottom > window.innerHeight * 0.5;
+    const s = v > Math.max(window.innerHeight * 0.6, release - 8) && !inBrief;
     if (s !== show) setShow(s);
   });
   return (

@@ -17,14 +17,19 @@ export function Typed({ prog, range, text, live, className = "" }: { prog: Motio
     if (c !== n) setN(c);
   });
   const shown = live ? n : text.length;
+  // Screen readers always get the whole figure once; the typing is for eyes only.
   if (live && shown === 0)
     return (
-      <span className={`opacity-30 ${className}`} aria-label="Not yet priced">
-        ——— ——— ———
+      <span className={className}>
+        <span className="sr-only">{text}</span>
+        <span aria-hidden className="opacity-30">
+          ——— ——— ———
+        </span>
       </span>
     );
   return (
-    <span className={className} aria-label={text}>
+    <span className={className}>
+      <span className="sr-only">{text}</span>
       <span aria-hidden>{text.slice(0, shown)}</span>
       {live && shown < text.length ? <span aria-hidden className="caret ml-px inline-block h-[1em] w-[0.55em] translate-y-[0.14em] bg-graphite/80" /> : null}
     </span>

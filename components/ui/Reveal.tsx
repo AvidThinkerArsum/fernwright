@@ -7,7 +7,8 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
  * Word-by-word rise. The parent span is what gets observed; the words start clipped
- * by overflow-hidden, so observing them directly would never fire.
+ * by overflow-hidden, so observing them directly would never fire. Screen readers get
+ * the line once, as plain text; the animated word boxes are hidden from them.
  */
 export function Words({ text, italic, delay = 0, className }: { text?: string; italic?: string; delay?: number; className?: string }) {
   const words = [
@@ -21,6 +22,8 @@ export function Words({ text, italic, delay = 0, className }: { text?: string; i
       whileInView="show"
       viewport={{ once: true, margin: "-8% 0px" }}
     >
+      <span className="sr-only">{[text, italic].filter(Boolean).join(" ")}</span>
+      <span aria-hidden>
       {words.map(({ w, em }, i) => (
         <span key={i}>
           <span className="-mb-[0.12em] inline-block overflow-hidden pb-[0.12em] align-bottom">
@@ -35,6 +38,7 @@ export function Words({ text, italic, delay = 0, className }: { text?: string; i
           {i < words.length - 1 ? " " : null}
         </span>
       ))}
+      </span>
     </motion.span>
   );
 }

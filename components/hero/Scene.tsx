@@ -160,7 +160,9 @@ export function Scene({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [geo, drawing, mode, preset]);
 
-  const src = pexels(preset.photo.id, 2400);
+  // Sized for the full-bleed as-built frame at this screen's density, not always 2400px.
+  const need = geo.bw * Math.min(2, typeof window === "undefined" ? 1 : window.devicePixelRatio || 1);
+  const src = pexels(preset.photo.id, need <= 1400 ? 1400 : need <= 2000 ? 2000 : 2400);
 
   // Clip rectangles. Scroll: horizontal cut at the laser. Static (reduced motion): vertical split.
   const clips =

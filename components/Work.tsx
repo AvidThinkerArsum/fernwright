@@ -4,7 +4,7 @@ import { useReduced } from "@/lib/useReduced";
 import { useInView } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { capitalize, numberWord } from "@/lib/format";
-import { CARD_ANALYSIS_W, cardEngine, pexels, SITE, type Project } from "@/lib/site";
+import { CARD_ANALYSIS_W, cardEngine, pexels, pexelsSet, SITE, type Project } from "@/lib/site";
 import { useLinework } from "@/lib/useLinework";
 import { Rise, Words } from "@/components/ui/Reveal";
 import { Sample } from "@/components/ui/Sample";
@@ -80,6 +80,8 @@ function Card({ p, i }: { p: Project; i: number }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={pexels(p.photo.id, 1400)}
+          srcSet={pexelsSet(p.photo.id, [640, 1000, 1400])}
+          sizes="(min-width: 1024px) 45vw, 100vw"
           alt={p.photo.alt}
           loading="lazy"
           decoding="async"

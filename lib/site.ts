@@ -9,6 +9,9 @@ import { money } from "./format";
 export const pexels = (id: string, w = 2400) =>
   `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
 
+/** A Pexels srcset at the widths the CDN resizes to; pair it with a `sizes` that matches the layout. */
+export const pexelsSet = (id: string, widths: number[] = [640, 1000, 1400, 2000, 2400]) => widths.map((w) => `${pexels(id, w)} ${w}w`).join(", ");
+
 export type Photo = { id: string; w: number; h: number; alt: string; credit: string };
 
 export const PHOTOS = {

@@ -1,4 +1,4 @@
-import { pexels, PHOTOS, SITE, where, YEAR } from "@/lib/site";
+import { pexels, pexelsSet, PHOTOS, SITE, where, YEAR } from "@/lib/site";
 import { Mark } from "@/components/hero/TitleBlock";
 import { Words } from "@/components/ui/Reveal";
 import { registration, since } from "@/components/ui/Sample";
@@ -26,7 +26,7 @@ export function Footer() {
     <footer className="relative bg-graphite text-paper">
       <div className="relative h-[80svh] min-h-[560px] overflow-hidden lg:h-[88vh]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={pexels(PHOTOS.dusk.id, 2400)} alt={PHOTOS.dusk.alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[60%_38%] lg:object-[50%_36%]" />
+        <img src={pexels(PHOTOS.dusk.id, 2400)} srcSet={pexelsSet(PHOTOS.dusk.id)} sizes="100vw" alt={PHOTOS.dusk.alt} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[60%_38%] lg:object-[50%_36%]" />
         {/* Dusk settles from the lawn up; the house and its lit windows stay clear. */}
         <div
           aria-hidden

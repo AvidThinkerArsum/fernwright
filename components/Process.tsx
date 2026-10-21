@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { capitalize, numberWord } from "@/lib/format";
-import { pexels, PHOTOS, SITE } from "@/lib/site";
+import { pexels, pexelsSet, PHOTOS, SITE } from "@/lib/site";
 import { Rise, Words } from "@/components/ui/Reveal";
 import { Sample } from "@/components/ui/Sample";
 import { SheetStrip } from "@/components/ui/Sheet";
@@ -118,7 +118,7 @@ export function Process() {
             <Rise>
               <div className="relative border border-graphite/40">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={pexels(PHOTOS.hands.id, 1200)} alt={PHOTOS.hands.alt} loading="lazy" className="aspect-[4/5] w-full object-cover object-[40%_50%]" />
+                <img src={pexels(PHOTOS.hands.id, 1200)} srcSet={pexelsSet(PHOTOS.hands.id, [640, 1000, 1400])} sizes="(min-width: 1024px) 30vw, 100vw" alt={PHOTOS.hands.alt} loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover object-[40%_50%]" />
                 <span className="mono absolute left-0 top-0 bg-paper/90 px-2 py-1 text-[9px] text-graphite/70">Detail 1 / A-105 · Measure twice</span>
               </div>
             </Rise>

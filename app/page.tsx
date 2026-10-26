@@ -28,8 +28,14 @@ function heroSketch(): Sketch | undefined {
 export default function Home() {
   return (
     <>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-sm focus:bg-graphite focus:px-4 focus:py-3 focus:text-paper"
+      >
+        Skip to content
+      </a>
       <Nav />
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         <Hero sketch={heroSketch()} />
         <Proof />
         <Costs />

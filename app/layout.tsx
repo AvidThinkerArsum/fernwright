@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, IBM_Plex_Mono, Newsreader } from "next/font/google";
 import { lineworkFile } from "@/lib/lineworkKey";
-import { SITE, where } from "@/lib/site";
+import { SITE, pexels, where } from "@/lib/site";
 import { Providers } from "@/components/Providers";
 import "./globals.css";
 
@@ -20,9 +20,19 @@ const plex = IBM_Plex_Mono({
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 
+const TITLE = `${SITE.name} · Design-build remodeling in ${where()}`;
+const DESCRIPTION = `We draw it, then we build exactly that. Fixed-price kitchen, bath and whole-floor remodels on ${SITE.region}, from ${SITE.name} of ${where()}.`;
+
 export const metadata: Metadata = {
-  title: `${SITE.name} · Design-build remodeling in ${where()}`,
-  description: `We draw it, then we build exactly that. Fixed-price kitchen, bath and whole-floor remodels on ${SITE.region}, from ${SITE.name} of ${where()}.`,
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [{ url: pexels(SITE.hero.photo.id, 1200), alt: SITE.hero.photo.alt }],
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 export const viewport: Viewport = {

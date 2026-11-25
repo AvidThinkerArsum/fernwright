@@ -154,4 +154,11 @@ body {
   .caret {
     animation: none;
   }
+  .develop {
+    transition: none;
+  }
+  .animate-bounce,
+  .animate-pulse {
+    animation: none;
+  }
 }

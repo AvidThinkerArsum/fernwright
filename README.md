@@ -83,4 +83,19 @@ with `NEXT_PUBLIC_CALIBRATE=1`.
 ## Photos
 
 Hotlinked from Pexels (free to use under the Pexels license), credited in the footer.
-Nothing is copied into the repo.
+Nothing is copied into the repo. Every `<img>` carries a `srcset` and `sizes`, so phones fetch a
+640-1000px file rather than the 2400px original; the full-bleed hero photo picks its size from the
+screen's width and pixel density.
+
+## Accessibility
+
+- A skip link jumps past the nav to `<main>`.
+- Animated headings and the typed contract are read once as plain text; the decorative copies,
+  including the hero drawing that is inlined for first paint (the desktop and phone copies are
+  `aria-hidden`), are hidden from screen readers.
+- Phone tap targets are at least 44px, and `prefers-reduced-motion` turns off the plotting,
+  caret, bounce, pulse and print-develop animations.
+
+## Before the December upgrade
+
+`git checkout pre-upgrade` shows the page as it was before the December upgrade.
